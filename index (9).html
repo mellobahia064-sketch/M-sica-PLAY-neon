@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TopPlay Neon - Seu Player Premium</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #0b0b12;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1.app-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #00f2fe, #4facfe, #000000, #ff007f);
+            background-size: 300%;
+            animation: gradient-anim 6s infinite alternate;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        @keyframes gradient-anim {
+            0% { background-position: left; }
+            100% { background-position: right; }
+        }
+
+        .player-container {
+            width: 100%;
+            max-width: 400px;
+            background: #141423;
+            padding: 25px;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0, 242, 254, 0.15);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .album-art {
+            width: 180px;
+            height: 180px;
+            background: linear-gradient(135deg, #7f00ff, #ff007f, #00f2fe);
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            box-shadow: 0 8px 25px rgba(127, 0, 255, 0.4);
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 25px rgba(127, 0, 255, 0.4); }
+            50% { transform: scale(1.03); box-shadow: 0 8px 35px rgba(0, 242, 254, 0.6); }
+        }
+
+        .track-info {
+            margin-bottom: 15px;
+        }
+
+        .track-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #00f2fe;
+        }
+
+        .track-artist {
+            font-size: 0.85rem;
+            color: #a0a0ca;
+        }
+
+        /* Seletor de Faixas */
+        .track-selector-container {
+            margin-bottom: 20px;
+        }
+
+        .track-select {
+            width: 100%;
+            background: #1f1f38;
+            color: white;
+            border: 1px solid #3d3d66;
+            padding: 8px 12px;
+            border-radius: 10px;
+            outline: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 0.8rem;
+            color: #a0a0ca;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: #2a2a44;
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+            margin: 0 10px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00f2fe, #ff007f);
+            border-radius: 5px;
+            transition: width 0.1s linear;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: transform 0.2s, color 0.2s;
+        }
+
+        .btn:hover {
+            color: #00f2fe;
+        }
+
+        .btn:active {
+            transform: scale(0.9);
+        }
+
+        .btn-play {
+            font-size: 2.8rem;
+            color: #ff007f;
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.4);
+        }
+        .btn-play:hover {
+            color: #ff3399;
+        }
+
+        /* Equalizador */
+        .equalizer-container {
+            background: #1b1b32;
+            padding: 15px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .equalizer-title {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #ff007f;
+            text-align: left;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .eq-sliders {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+        }
+
+        .eq-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #a0a0ca;
+        }
+
+        .eq-control input[type="range"] {
+            writing-mode: vertical-lr;
+            direction: rtl;
+            width: 15px;
+            height: 70px;
+            margin-bottom: 5px;
+            accent-color: #00f2fe;
+            cursor: pointer;
+        }
+
+        /* Seção de Gerenciamento e Pastas */
+        .folder-management {
+            background: #1b1b32;
+            padding: 15px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            text-align: left;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .folder-btn-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn-action {
+            flex: 1;
+            background: #2a2a44;
+            color: white;
+            border: 1px solid #3d3d66;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-action:hover {
+            background: #ff007f;
+            border-color: #ff007f;
+        }
+
+        .auto-routing-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #a0a0ca;
+        }
+
+        .auto-routing-container input {
+            accent-color: #00f2fe;
+            cursor: pointer;
+        }
+
+        .active-folder-status {
+            font-size: 0.75rem;
+            color: #00f2fe;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .file-input-container {
+            margin-top: 10px;
+        }
+
+        .file-label {
+            background: linear-gradient(45deg, #7f00ff, #ff007f);
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            display: inline-block;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 15px rgba(255, 0, 127, 0.3);
+            transition: transform 0.2s;
+            width: 100%;
+        }
+
+        .file-label:hover {
+            transform: translateY(-2px);
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        /* Playlist e Pastas Visuais */
+        .playlist {
+            width: 100%;
+            max-width: 400px;
+            margin-top: 20px;
+            background: #141423;
+            border-radius: 18px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .playlist h3 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: #00f2fe;
+            text-align: left;
+        }
+
+        .folder-section {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ff007f;
+        }
+
+        .folder-header {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #ff007f;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .playlist-item {
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #1f1f38;
+            transition: background 0.2s;
+        }
+
+        .playlist-item:hover, .playlist-item.active {
+            background: #1f1f38;
+            color: #00f2fe;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 class="app-title">✨ TopPlay Neon ✨</h1>
+
+    <div class="player-container">
+        <div class="album-art" id="album-art">🎵</div>
+        
+        <div class="track-info">
+            <div class="track-name" id="track-name">Nenhuma música carregada</div>
+            <div class="track-artist">Sua Biblioteca Local</div>
+        </div>
+
+        <!-- Seletor de Faixas -->
+        <div class="track-selector-container">
+            <select id="track-select" class="track-select">
+                <option value="">Selecione uma faixa...</option>
+            </select>
+        </div>
+
+        <div class="progress-container">
+            <span id="current-time">0:00</span>
+            <div class="progress-bar" id="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <span id="duration">0:00</span>
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="btn-prev">⏮</button>
+            <button class="btn btn-play" id="btn-play">▶</button>
+            <button class="btn" id="btn-next">⏭</button>
+        </div>
+
+        <!-- Equalizador de Música -->
+        <div class="equalizer-container">
+            <div class="equalizer-title">🎛️ Equalizador</div>
+            <div class="eq-sliders">
+                <div class="eq-control">
+                    <input type="range" id="eq-bass" min="-12" max="12" value="0" step="1">
+                    <label for="eq-bass">Graves</label>
+                </div>
+                <div class="eq-control">
+                    <input type="range" id="eq-mid" min="-12" max="12" value="0" step="1">
+                    <label for="eq-mid">Médios</label>
+                </div>
+                <div class="eq-control">
+                    <input type="range" id="eq-treble" min="-12" max="12" value="0" step="1">
+                    <label for="eq-treble">Agudos</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gerenciamento de Pastas Internas -->
+        <div class="folder-management">
+            <div class="folder-btn-group">
+                <button class="btn-action" id="btn-create-folder">📁 Criar Pasta</button>
+            </div>
+            <div class="auto-routing-container">
+                <input type="checkbox" id="chk-auto-route">
+                <label for="chk-auto-route">Direcionar novas músicas para esta pasta</label>
+            </div>
+            <div class="active-folder-status" id="folder-status">Nenhuma pasta ativa criada</div>
+        </div>
+
+        <div class="file-input-container">
+            <label for="file-input" class="file-label">📥 Importar Músicas</label>
+            <input type="file" id="file-input" accept="audio/*" multiple>
+        </div>
+    </div>
+
+    <div class="playlist" id="playlist-container" style="display: none;">
+        <h3>Sua Fila de Reprodução</h3>
+        <div id="folder-playlist-items"></div>
+        <div id="playlist-items"></div>
+    </div>
+
+    <script>
+        const audio = new Audio();
+        audio.crossOrigin = "anonymous"; 
+
+        let songs = [];
+        let folderSongs = []; // Armazena músicas enviadas para a pasta criada
+        let currentSongIndex = 0;
+        let currentSource = 'general'; // 'general' ou 'folder'
+        let folderName = "";
+
+        // Contexto de Áudio para o Equalizador Real
+        let audioCtx, source, bassNode, midNode, trebleNode;
+
+        const fileInput = document.getElementById('file-input');
+        const playBtn = document.getElementById('btn-play');
+        const prevBtn = document.getElementById('btn-prev');
+        const nextBtn = document.getElementById('btn-next');
+        const trackName = document.getElementById('track-name');
+        const progressBar = document.getElementById('progress-bar');
+        const progress = document.getElementById('progress');
+        const currentTimeEl = document.getElementById('current-time');
+        const durationEl = document.getElementById('duration');
+        const playlistContainer = document.getElementById('playlist-container');
+        const playlistItems = document.getElementById('playlist-items');
+        const folderPlaylistItems = document.getElementById('folder-playlist-items');
+        const trackSelect = document.getElementById('track-select');
+        
+        const btnCreateFolder = document.getElementById('btn-create-folder');
+        const chkAutoRoute = document.getElementById('chk-auto-route');
+        const folderStatus = document.getElementById('folder-status');
+
+        // Inicializa os filtros de áudio do equalizador
+        function initEqualizer() {
+            if (audioCtx) return; 
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            source = audioCtx.createMediaElementSource(audio);
+
+            bassNode = audioCtx.createBiquadFilter();
+            bassNode.type = 'lowshelf';
+            bassNode.frequency.value = 200; 
+
+            midNode = audioCtx.createBiquadFilter();
+            midNode.type = 'peaking';
+            midNode.Q.value = 1.0;
+            midNode.frequency.value = 1000; 
+
+            trebleNode = audioCtx.createBiquadFilter();
+            trebleNode.type = 'highshelf';
+            trebleNode.frequency.value = 4000; 
+
+            // Conecta os nós: Audio -> Bass -> Mid -> Treble -> Saída de som
+            source.connect(bassNode);
+            bassNode.connect(midNode);
+            midNode.connect(trebleNode);
+            trebleNode.connect(audioCtx.destination);
+        }
+
+        // Ouvintes do Equalizador
+        document.getElementById('eq-bass').addEventListener('input', (e) => {
+            initEqualizer();
+            if(bassNode) bassNode.gain.value = e.target.value;
+        });
+        document.getElementById('eq-mid').addEventListener('input', (e) => {
+            initEqualizer();
+            if(midNode) midNode.gain.value = e.target.value;
+        });
+        document.getElementById('eq-treble').addEventListener('input', (e) => {
+            initEqualizer();
+            if(trebleNode) trebleNode.gain.value = e.target.value;
+        });
+
+        // Criar pasta virtual
+        btnCreateFolder.addEventListener('click', () => {
+            const name = prompt("Digite o nome da nova pasta:");
+            if (name && name.trim() !== "") {
+                folderName = name.trim();
+                folderStatus.textContent = `Pasta Ativa: 📂 ${folderName}`;
+                chkAutoRoute.checked = true; // Ativa automaticamente o direcionamento
+                renderPlaylist();
+            }
+        });
+
+        // Carregar arquivos selecionados
+        fileInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+
+            const newSongs = files.map(file => ({
+                name: file.name.replace(/\.[^/.]+$/, ""), 
+                url: URL.createObjectURL(file)
+            }));
+
+            // Verifica se a opção de mandar direto para a pasta está ativa
+            if (chkAutoRoute.checked && folderName !== "") {
+                folderSongs = [...folderSongs, ...newSongs];
+                currentSource = 'folder';
+                currentSongIndex = folderSongs.length - newSongs.length;
+            } else {
+                songs = [...songs, ...newSongs];
+                currentSource = 'general';
+                currentSongIndex = songs.length - newSongs.length;
+            }
+
+            playlistContainer.style.display = 'block';
+            renderPlaylist();
+            updateTrackSelector();
+            
+            if(currentSource === 'folder') {
+                loadSong(folderSongs[currentSongIndex]);
+            } else {
+                loadSong(songs[currentSongIndex]);
+            }
+            playSong();
+        });
+
+        // Carrega a música no player
+        function loadSong(song) {
+            if(!song) return;
+            trackName.textContent = song.name;
+            audio.src = song.url;
+            updateActivePlaylistItem();
+            
+            // Sincroniza o seletor visual drop-down
+            const targetValue = `${currentSource}-${currentSongIndex}`;
+            trackSelect.value = targetValue;
+        }
+
+        // Tocar / Pausar
+        function togglePlay() {
+            const currentList = currentSource === 'folder' ? folderSongs : songs;
+            if (currentList.length === 0) return;
+            initEqualizer(); // Garante que o equalizador funciona ao dar play
+            if (audio.paused) {
+                playSong();
+            } else {
+                pauseSong();
+            }
+        }
+
+        function playSong() {
+            audio.play().catch(() => { /* Evita erro de interação inicial do navegador */ });
+            playBtn.textContent = '⏸';
+        }
+
+        function pauseSong() {
+            audio.pause();
+            playBtn.textContent = '▶';
+        }
+
+        // Próxima e Anterior
+        function nextSong() {
+            const currentList = currentSource === 'folder' ? folderSongs : songs;
+            if (currentList.length === 0) return;
+            
+            currentSongIndex = (currentSongIndex + 1) % currentList.length;
+            loadSong(currentList[currentSongIndex]);
+            playSong();
+        }
+
+        function prevSong() {
+            const currentList = currentSource === 'folder' ? folderSongs : songs;
+            if (currentList.length === 0) return;
+            
+            currentSongIndex = (currentSongIndex - 1 + currentList.length) % currentList.length;
+            loadSong(currentList[currentSongIndex]);
+            playSong();
+        }
+
+        // Atualizar barra de progresso e tempo
+        audio.addEventListener('timeupdate', () => {
+            const { duration, currentTime } = audio;
+            if (!duration) return;
+            
+            const progressPercent = (currentTime / duration) * 100;
+            progress.style.width = `${progressPercent}%`;
+
+            currentTimeEl.textContent = formatTime(currentTime);
+            durationEl.textContent = formatTime(duration);
+        });
+
+        progressBar.addEventListener('click', (e) => {
+            if (!audio.duration) return;
+            const width = progressBar.clientWidth;
+            const clickX = e.offsetX;
+            const duration = audio.duration;
+            audio.currentTime = (clickX / width) * duration;
+        });
+
+        audio.addEventListener('ended', nextSong);
+
+        function formatTime(time) {
+            const mins = Math.floor(time / 60);
+            const secs = Math.floor(time % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // Atualiza as opções do Seletor Drop-down
+        function updateTrackSelector() {
+            trackSelect.innerHTML = '<option value="">🎯 Selecionar Faixa Direto...</option>';
+            
+            if (folderSongs.length > 0) {
+                const groupOpt = document.createElement('optgroup');
+                groupOpt.label = `📂 Pastas: ${folderName}`;
+                folderSongs.forEach((song, index) => {
+                    const opt = document.createElement('option');
+                    opt.value = `folder-${index}`;
+                    opt.textContent = song.name;
+                    groupOpt.appendChild(opt);
+                });
+                trackSelect.appendChild(groupOpt);
+            }
+
+            if (songs.length > 0) {
+                const groupOpt = document.createElement('optgroup');
+                groupOpt.label = "🎵 Biblioteca Geral";
+                songs.forEach((song, index) => {
+                    const opt = document.createElement('option');
+                    opt.value = `general-${index}`;
+                    opt.textContent = song.name;
+                    groupOpt.appendChild(opt);
+                });
+                trackSelect.appendChild(groupOpt);
+            }
+        }
+
+        // Mudar de música pelo Seletor Drop-down
+        trackSelect.addEventListener('change', (e) => {
+            const val = e.target.value;
+            if(!val) return;
+
+            const [sourceType, indexStr] = val.split('-');
+            const index = parseInt(indexStr);
+
+            currentSource = sourceType;
+            currentSongIndex = index;
+
+            if(currentSource === 'folder') {
+                loadSong(folderSongs[currentSongIndex]);
+            } else {
+                loadSong(songs[currentSongIndex]);
+            }
+            playSong();
+        });
+
+        // Renderizar listas de reprodução visuais
+        function renderPlaylist() {
+            playlistItems.innerHTML = '';
+            folderPlaylistItems.innerHTML = '';
+
+            // Se houver pasta criada, mostra ela estilizada no topo da lista
+            if (folderName !== "") {
+                const folderWrapper = document.createElement('div');
+                folderWrapper.classList.add('folder-section');
+                folderWrapper.innerHTML = `<div class="folder-header">📂 ${folderName}</div>`;
+                
+                if(folderSongs.length === 0) {
+                    const emptyMsg = document.createElement('div');
+                    emptyMsg.style.fontSize = '0.8rem';
+                    emptyMsg.style.color = '#a0a0ca';
+                    emptyMsg.style.padding = '5px 10px';
+                    emptyMsg.textContent = 'Pasta vazia...';
+                    folderWrapper.appendChild(emptyMsg);
+                }
+
+                folderSongs.forEach((song, index) => {
+                    const item = document.createElement('div');
+                    item.classList.add('playlist-item');
+                    item.dataset.source = 'folder';
+                    item.dataset.index = index;
+                    item.textContent = `📄 ${song.name}`;
+                    item.addEventListener('click', () => {
+                        currentSource = 'folder';
+                        currentSongIndex = index;
+                        loadSong(folderSongs[currentSongIndex]);
+                        playSong();
+                    });
+                    folderWrapper.appendChild(item);
+                });
+                folderPlaylistItems.appendChild(folderWrapper);
+            }
+
+            // Lista regular
+            songs.forEach((song, index) => {
+                const item = document.createElement('div');
+                item.classList.add('playlist-item');
+                item.dataset.source = 'general';
+                item.dataset.index = index;
+                item.textContent = `🎵 ${index + 1}. ${song.name}`;
+                item.addEventListener('click', () => {
+                    currentSource = 'general';
+                    currentSongIndex = index;
+                    loadSong(songs[currentSongIndex]);
+                    playSong();
+                });
+                playlistItems.appendChild(item);
+            });
+        }
+
+        function updateActivePlaylistItem() {
+            const items = document.querySelectorAll('.playlist-item');
+            items.forEach((item) => {
+                const src = item.dataset.source;
+                const idx = parseInt(item.dataset.index);
+                if (src === currentSource && idx === currentSongIndex) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        playBtn.addEventListener('click', togglePlay);
+        nextBtn.addEventListener('click', nextSong);
+        prevBtn.addEventListener('click', prevSong);
+    </script>
+</body>
+</html>
